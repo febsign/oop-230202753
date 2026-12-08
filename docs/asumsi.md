@@ -51,3 +51,10 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Dampak ke kode: Pada `id.ac.upb.asetpinjam.jadwal.JadwalPeminjaman.bentrok`, data peminjaman dengan status `DITOLAK` dan `DIBATALKAN` dikecualikan dari pengecekan tumpang tindih waktu.
 - Tes yang membuktikan: `id.ac.upb.asetpinjam.mahasiswa.JadwalExceptionAsumsiTest.peminjamanDitolakAtauDibatalkanTidakMenempatiJadwal` dan `peminjamanDibatalkanTidakMenempatiJadwal`.
 
+## A-11: Pemetaan Hierarki Aset ke Satu Tabel dan Query Peminjam (Minggu 11)
+- Pertanyaan: Bagaimana memetakan hierarki kelas `Aset` (`Ruang`, `Laptop`, `AlatLab`) ke tabel SQL dan bagaimana memuat data `Peminjam` di `JdbcPeminjamanDAO`?
+- Keputusan: Menggunakan strategi **Single Table Inheritance** (*Table-Per-Hierarchy*) sesuai skema `sql/schema.sql` pada tabel `aset` dengan kolom diskriminator `jenis` serta kolom khusus yang bersifat nullable per subkelas (`kapasitas`, `spesifikasi`, `nomor_inventaris`, `laboratorium`, `tingkat_risiko`). Untuk `JdbcPeminjamanDAO.cariById`, data `Peminjam` dimuat dalam satu kueri menggunakan `JOIN` terhadap tabel `peminjam`, sedangkan `Aset` dimuat melalui `AsetDAO.cariByKode`.
+- Alasan: Dengan jumlah subkelas yang tetap dan atribut spesifik yang sedikit, Single Table Inheritance menjaga kueri `SELECT` dan `INSERT` tetap sederhana tanpa perlu `JOIN` antartabel subkelas, serta selaras langsung dengan `AsetFactory.buat`. Memuat `Peminjam` lewat `JOIN` menghindari kueri tambahan terpisah (*N+1*) sekaligus tetap menghormati batas abstraksi `AsetDAO`.
+- Dampak ke kode: `id.ac.upb.asetpinjam.dao.JdbcAsetDAO` (`simpan`, `cariByKode`, `semua`) dan `id.ac.upb.asetpinjam.dao.JdbcPeminjamanDAO.cariById`.
+- Tes yang membuktikan: `id.ac.upb.asetpinjam.Minggu11DaoTest` dan `id.ac.upb.asetpinjam.mahasiswa.JdbcDaoUnitTest`.
+
