@@ -58,3 +58,14 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Dampak ke kode: `id.ac.upb.asetpinjam.dao.JdbcAsetDAO` (`simpan`, `cariByKode`, `semua`) dan `id.ac.upb.asetpinjam.dao.JdbcPeminjamanDAO.cariById`.
 - Tes yang membuktikan: `id.ac.upb.asetpinjam.Minggu11DaoTest` dan `id.ac.upb.asetpinjam.mahasiswa.JdbcDaoUnitTest`.
 
+## A-12: Pemetaan AsetRequest ke Atribut AsetFactory dan Penanganan Null (Minggu 12)
+- Pertanyaan: Bagaimana memetakan record `AsetRequest` (yang field khususnya bisa bernilai `null` tergantung `jenis`) ke parameter variadik `String... atribut` pada `AsetFactory.buat`?
+- Keputusan: Pemetaan dilakukan di `AsetService.petakanAtribut(AsetRequest)` berdasarkan nilai `jenis`:
+  - Jika `jenis == null`, dikembalikan array kosong `new String[0]` sehingga `AsetFactory.buat` langsung melempar `IllegalArgumentException`.
+  - Untuk `RUANG`: jika `kapasitas == null`, dikembalikan `new String[0]` agar ditolak eksplisit dengan `IllegalArgumentException` (bukan dikonversi menjadi string `"null"`); jika tidak null, dipetakan ke `String.valueOf(kapasitas)`.
+  - Untuk `LAPTOP`: dipetakan ke `[spesifikasi, nomorInventaris]` (nilai `null` tetap diteruskan dan ditolak oleh validasi konstruktor `Laptop`).
+  - Untuk `ALAT_LAB`: dipetakan ke `[laboratorium, tingkatRisiko]` (nilai `null` tetap diteruskan dan ditolak oleh `AsetFactory` / `AlatLab`).
+- Alasan: Mencegah konversi `String.valueOf((Object) null)` menjadi string `"null"` pada `kapasitas` serta memusatkan seluruh instansiasi dan validasi objek domain di `AsetFactory` agar controller dan service tetap bersih dari logika konstruksi subkelas.
+- Dampak ke kode: `id.ac.upb.asetpinjam.api.aset.AsetService.buat` dan `id.ac.upb.asetpinjam.api.aset.AsetService.petakanAtribut`.
+- Tes yang membuktikan: `id.ac.upb.asetpinjam.api.AsetApiTambahanTest`.
+
