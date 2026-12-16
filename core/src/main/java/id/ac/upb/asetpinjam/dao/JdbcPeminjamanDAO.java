@@ -11,6 +11,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -28,6 +30,12 @@ public class JdbcPeminjamanDAO implements PeminjamanDAO {
                     + "FROM peminjaman p JOIN peminjam pm ON p.peminjam_id = pm.id WHERE p.id = ?";
     private static final String SQL_UPDATE_STATUS =
             "UPDATE peminjaman SET status = ? WHERE id = ?";
+    private static final String SQL_UPSERT_PEMINJAM =
+            "INSERT INTO peminjam (id, nama) VALUES (?, ?) "
+                    + "ON CONFLICT (id) DO UPDATE SET nama = EXCLUDED.nama";
+    private static final String SQL_SELECT_ALL =
+            "SELECT p.id, p.peminjam_id, pm.nama AS peminjam_nama, p.aset_kode, p.mulai, p.selesai, p.status "
+                    + "FROM peminjaman p JOIN peminjam pm ON p.peminjam_id = pm.id ORDER BY p.mulai, p.id";
 
     private final Supplier<Connection> sumberKoneksi;
     private final AsetDAO asetDao;
@@ -49,7 +57,11 @@ public class JdbcPeminjamanDAO implements PeminjamanDAO {
             throw new IllegalArgumentException("Peminjaman tidak boleh null");
         }
         try (Connection c = sumberKoneksi.get();
+                PreparedStatement upsert = c.prepareStatement(SQL_UPSERT_PEMINJAM);
                 PreparedStatement ps = c.prepareStatement(SQL_INSERT)) {
+            upsert.setString(1, peminjaman.getPeminjam().id());
+            upsert.setString(2, peminjaman.getPeminjam().nama());
+            upsert.executeUpdate();
             ps.setString(1, peminjaman.getId());
             ps.setString(2, peminjaman.getPeminjam().id());
             ps.setString(3, peminjaman.getAset().getKode());
@@ -101,6 +113,38 @@ public class JdbcPeminjamanDAO implements PeminjamanDAO {
         Peminjaman peminjaman = new Peminjaman(peminjamanId, peminjam, aset, mulai, selesai);
         peminjaman.setStatusDariPenyimpanan(status);
         return Optional.of(peminjaman);
+    }
+
+    @Override
+    public List<Peminjaman> semua() {
+        List<Peminjaman> hasil = new ArrayList<>();
+        try (Connection c = sumberKoneksi.get();
+                PreparedStatement ps = c.prepareStatement(SQL_SELECT_ALL);
+                ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                String peminjamanId = rs.getString("id");
+                String peminjamId = rs.getString("peminjam_id");
+                String peminjamNama = rs.getString("peminjam_nama");
+                String asetKode = rs.getString("aset_kode");
+                LocalDateTime mulai = rs.getTimestamp("mulai").toLocalDateTime();
+                LocalDateTime selesai = rs.getTimestamp("selesai").toLocalDateTime();
+                StatusPeminjaman status = StatusPeminjaman.valueOf(rs.getString("status"));
+                Aset aset = asetDao.cariByKode(asetKode)
+                        .orElseThrow(() -> new DataAksesException(
+                                "Aset dengan kode " + asetKode + " tidak ditemukan", null));
+                Peminjaman peminjaman = new Peminjaman(
+                        peminjamanId,
+                        new Peminjam(peminjamId, peminjamNama),
+                        aset,
+                        mulai,
+                        selesai);
+                peminjaman.setStatusDariPenyimpanan(status);
+                hasil.add(peminjaman);
+            }
+            return hasil;
+        } catch (SQLException e) {
+            throw new DataAksesException("Gagal mengambil daftar peminjaman", e);
+        }
     }
 
     @Override

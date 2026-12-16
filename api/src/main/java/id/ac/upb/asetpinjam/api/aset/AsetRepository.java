@@ -13,6 +13,10 @@ public interface AsetRepository {
 
     List<Aset> semua();
 
+    /** Memperbarui nama, status, dan kondisi aset yang ada. */
+    default void perbarui(Aset aset) {
+    }
+
     /** True jika ada yang terhapus. */
     boolean hapus(String kode);
 }

@@ -182,4 +182,18 @@ JadwalPeminjaman "1" *-- "0..*" Peminjaman : mencatat >
 
 AturanDenda ..> Aset : menghitung denda >
 
+package id_ac_upb_asetpinjam_api {
+    class PeminjamanController
+    class PeminjamanService
+    interface AsetRepository
+    class JdbcAsetRepository
+}
+
+PeminjamanController --> PeminjamanService
+PeminjamanService --> AsetRepository
+PeminjamanService --> JadwalPeminjaman
+PeminjamanService --> PeminjamanDAO
+JdbcAsetRepository ..|> AsetRepository
+JdbcAsetRepository --> AsetDAO
+
 @enduml

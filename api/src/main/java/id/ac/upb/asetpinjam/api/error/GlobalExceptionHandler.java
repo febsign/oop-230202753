@@ -2,6 +2,11 @@ package id.ac.upb.asetpinjam.api.error;
 
 import id.ac.upb.asetpinjam.api.aset.AsetSudahAdaException;
 import id.ac.upb.asetpinjam.api.aset.AsetTidakDitemukanException;
+import id.ac.upb.asetpinjam.api.peminjaman.PeminjamanTidakDitemukanException;
+import id.ac.upb.asetpinjam.exception.DataAksesException;
+import id.ac.upb.asetpinjam.exception.KuotaHabisException;
+import id.ac.upb.asetpinjam.exception.PeminjamanBentrokException;
+import id.ac.upb.asetpinjam.exception.StatusTidakSahException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -28,6 +33,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 
+    @ExceptionHandler(PeminjamanTidakDitemukanException.class)
+    public ResponseEntity<KesalahanApi> tanganiPeminjamanTidakDitemukan(PeminjamanTidakDitemukanException ex) {
+        KesalahanApi body = new KesalahanApi(HttpStatus.NOT_FOUND.value(), ex.getMessage(), Map.of());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
     @ExceptionHandler(AsetSudahAdaException.class)
     public ResponseEntity<KesalahanApi> tanganiSudahAda(AsetSudahAdaException ex) {
         KesalahanApi body = new KesalahanApi(HttpStatus.CONFLICT.value(), ex.getMessage(), Map.of());
@@ -45,6 +56,19 @@ public class GlobalExceptionHandler {
                 "Validasi input gagal",
                 kesalahan);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler({PeminjamanBentrokException.class, KuotaHabisException.class,
+            StatusTidakSahException.class})
+    public ResponseEntity<KesalahanApi> tanganiKonflikDomain(RuntimeException ex) {
+        KesalahanApi body = new KesalahanApi(HttpStatus.CONFLICT.value(), ex.getMessage(), Map.of());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
+    @ExceptionHandler(DataAksesException.class)
+    public ResponseEntity<KesalahanApi> tanganiDataAkses(DataAksesException ex) {
+        KesalahanApi body = new KesalahanApi(HttpStatus.INTERNAL_SERVER_ERROR.value(), ex.getMessage(), Map.of());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

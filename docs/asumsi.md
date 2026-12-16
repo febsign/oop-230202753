@@ -76,3 +76,35 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Dampak ke kode: `id.ac.upb.asetpinjam.api.aset.AsetRequest`, `id.ac.upb.asetpinjam.api.aset.AsetController.buat`, dan `id.ac.upb.asetpinjam.api.error.GlobalExceptionHandler`.
 - Tes yang membuktikan: `id.ac.upb.asetpinjam.api.Minggu13LanjutanApiTest` dan `id.ac.upb.asetpinjam.api.HalamanDanValidasiTambahanTest`.
 
+## A-14: Integrasi JDBC dan API Peminjaman (Minggu 14)
+- Pertanyaan: Bagaimana aset dan peminjaman dipertahankan, serta bagaimana proses status diproses di sistem lengkap?
+- Keputusan: `JdbcAsetRepository` menjadi adapter dari `AsetDAO` ke kontrak `AsetRepository`; Spring menyediakan `JdbcAsetDAO` dan `JdbcPeminjamanDAO` dengan `Koneksi::baru`. `PeminjamanService` memuat jadwal dari `PeminjamanDAO`, menggunakan `JadwalPeminjaman.ajukan`, dan memperbarui status melalui perpindahan status domain. Pengembalian memakai denda progresif dan mengembalikan aset menjadi `TERSEDIA`.
+- Alasan: Controller tidak mengandung SQL atau logika domain, sedangkan service tetap dapat menggunakan model, DAO, jadwal, dan strategi denda yang telah diuji.
+- Dampak ke kode: `DatabaseConfig`, `JdbcAsetRepository`, `PeminjamanRequest`, `PeminjamanService`, dan `PeminjamanController`.
+- Tes yang membuktikan: tes API terbuka minggu 1-13, serta tes kompilasi/integrasi Docker yang dijalankan pada minggu 14.
+
+## A-15: Perhitungan Keterlambatan dan Durasi Ruang (Minggu 14)
+- Pertanyaan: Bagaimana keterlambatan waktu dan durasi pengajuan ruang diperlakukan?
+- Keputusan: Pengajuan ruang ditolak jika durasinya melebihi `Varian.batasDurasiJam`. Pada pengembalian tanpa parameter hari, keterlambatan dibulatkan ke atas menjadi hari penuh (`ceil`) agar sistem mengenal hari bulat sebagaimana kontrak denda. Parameter `hariTerlambat` dapat diberikan sebagai nilai uji eksplisit.
+- Alasan: Pemakaian 25 jam berarti satu hari penuh lebih 1 jam dan harus dikenakan denda minimal dua hari; pembulatan ke atas mencegah pengurangan denda karena keterlambatan di bawah 24 jam.
+- Dampak ke kode: `PeminjamanService.hitungHariTerlambat` dan validasi durasi ruang.
+- Tes yang membuktikan: tes buatan mahasiswa perlu menambahkan kasus durasi ruang dan pembulatan keterlambatan.
+
+## A-16: Pemakaian Aset yang Sama pada Hari yang Sama (Minggu 14)
+- Keputusan: Diperbolehkan hanya pada rentang yang tidak tumpang tindih dan sudah melewati pengecekan bentrok aset.
+
+## A-17: Kondisi Aset Saat Pengembalian (Minggu 14)
+- Keputusan: API pengembalian tidak mengubah kondisi fisik secara otomatis; kondisi tetap harus diperbarui oleh petugas melalui endpoint/layanan aset. Bila tidak ada saksi, pengembalian tidak menambah tuduhan kerusakan dan aset hanya berubah menjadi tersedia.
+
+## A-18: Aset Disetujui tetapi Dinyatakan Rusak (Minggu 14)
+- Keputusan: Perubahan aset menjadi `RUSAK`/`RUSAK_BERAT` tidak otomatis membatalkan peminjaman; proses serah terima harus menolak peminjaman karena aset tidak tersedia saat `pinjam`, sehingga status tidak dapat dipindah secara sah.
+
+## A-19: Pembatalan Mendadak (Minggu 14)
+- Keputusan: Tidak ada sanksi otomatis kurang dari satu jam; pembatalan hanya diperbolehkan dari status `DISETUJUI` dan tetap tidak menambah denda atau slot jadwal.
+
+## A-20: Pengajuan Bisa Dibatalkan dan Status Awal (Minggu 14)
+- Keputusan: `DIAJUKAN` tetap dapat berpindah ke `DITOLAK` atau `DISETUJUI`, tetapi tidak langsung ke `DIBATALKAN`; pembatalan baru sah setelah disetujui sesuai aturan status yang pasti.
+
+## A-21: Pengukuran Pelanggaran Jadwal (Minggu 14)
+- Keputusan: Peminjaman yang sudah melewati waktu selesai tanpa pengembalian dapat dipindahkan ke `TERLAMBAT` secara eksplisit, sedangkan pengembalian otomatis memindahkan status ke `DIKEMBALIKAN` dan menghitung denda berdasarkan hari terlambat.
+
