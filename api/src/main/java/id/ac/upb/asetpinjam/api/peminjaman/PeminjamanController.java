@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/** REST controller untuk siklus ajukan, setujui, pinjam, dan kembalikan peminjaman. */
 @RestController
 @RequestMapping("/api/peminjaman")
 public class PeminjamanController {

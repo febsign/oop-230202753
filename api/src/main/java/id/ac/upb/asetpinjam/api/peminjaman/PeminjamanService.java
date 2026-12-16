@@ -17,6 +17,10 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
+/**
+ * Melaksanakan proses peminjaman lintas repository/DAO, jadwal, dan strategi denda.
+ * SQL dan mapping database tidak digunakan di controller.
+ */
 @Service
 public class PeminjamanService {
 

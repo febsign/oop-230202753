@@ -46,6 +46,72 @@ Folder `core/src/test/java/id/ac/upb/asetpinjam/mahasiswa/` adalah **milik Anda*
 4. Isi `catatan/minggu-NN.md` (salin dari `catatan/_template.md`), termasuk bagian pemakaian AI.
 5. Commit dengan format `minggu-NN: ringkasan singkat`, lalu push. Bukti penilaian adalah CI hijau.
 
+## Menjalankan API lengkap
+
+Minggu 14–16 menggunakan PostgreSQL. Salin konfigurasi contoh dan isi kata sandi lokal:
+
+```bash
+cp .env.example .env
+```
+
+Windows PowerShell dapat menggunakan:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Jalankan database dan API melalui Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+API tersedia di `http://localhost:8080`. Dokumentasi OpenAPI tersedia di:
+
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- Dokumen OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+
+Berhenti dan hapus container beserta jaringan:
+
+```bash
+docker compose down
+```
+
+## Kontrak API utama
+
+| Metode | Endpoint | Fungsi |
+|---|---|---|
+| POST | `/api/aset` | Membuat aset |
+| GET | `/api/aset` | Menampilkan seluruh aset |
+| GET | `/api/aset/{kode}` | Mencari aset berdasarkan kode |
+| DELETE | `/api/aset/{kode}` | Menghapus aset |
+| GET | `/api/laporan/aset-per-jenis` | Menghitung aset per jenis |
+| POST | `/api/peminjaman` | Mengajukan peminjaman |
+| GET | `/api/peminjaman/{id}` | Menampilkan peminjaman |
+| POST | `/api/peminjaman/{id}/setujui` | Menyetujui peminjaman |
+| POST | `/api/peminjaman/{id}/pinjam` | Menandai aset sedang dipinjam |
+| POST | `/api/peminjaman/{id}/kembalikan?hariTerlambat=0` | Memproses pengembalian dan denda |
+
+## Pengembangan lokal tanpa Docker
+
+Pastikan PostgreSQL aktif sesuai `DB_URL`, `DB_USER`, dan `DB_PASSWORD`. Kemudian jalankan:
+
+```bash
+mvn -pl api spring-boot:run
+```
+
+Pengujian lokal:
+
+```bash
+bash scripts/uji.sh
+```
+
+Atau pada Windows PowerShell:
+
+```powershell
+.\scripts\uji.ps1
+```
+
 ## Aturan penting
 
 - Kerja individu. Berdiskusi boleh, menyalin kode tidak. Kode yang mirip akan ditandai otomatis.

@@ -13,7 +13,10 @@
 - [ ] Keputusan untuk aturan ambigu dicatat di `docs/asumsi.md`
 - [ ] Tidak ada kata sandi atau kredensial di commit
 - [ ] Saya bisa menjelaskan setiap baris kode di PR ini
+- [ ] Minggu 15: dua PR rekan telah diulas dengan referensi baris dan saran konkret
+- [ ] Bukti ulasan dicatat di `docs/ulasan-sejawat-minggu-15.md`
+- [ ] Respons terhadap ulasan yang diterima terlihat di riwayat PR
 
 ## Untuk reviewer (minggu 15)
 
-<!-- Reviewer: isi mengikuti docs/templates/rubrik-ulasan.md -->
+<!-- Reviewer: isi mengikuti docs/templates/rubrik-ulasan.md. Cantumkan URL PR, berkas/baris, dampak, dan saran konkret. -->

@@ -5,7 +5,7 @@ import id.ac.upb.asetpinjam.model.Aset;
 import java.util.List;
 import java.util.Optional;
 
-/** Adaptasi DAO core ke kontrak repository lapisan API. */
+/** Adaptasi {@link id.ac.upb.asetpinjam.dao.AsetDAO} ke kontrak repository lapisan API. */
 public class JdbcAsetRepository implements AsetRepository {
 
     private final AsetDAO dao;
