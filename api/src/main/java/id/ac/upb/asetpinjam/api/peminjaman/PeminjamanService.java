@@ -103,6 +103,13 @@ public class PeminjamanService {
         return PeminjamanResponse.dari(p);
     }
 
+    public PeminjamanResponse terlambat(String id) {
+        Peminjaman p = muat(id);
+        p.ubahStatus(StatusPeminjaman.TERLAMBAT);
+        peminjamanDAO.perbaruiStatus(id, p.getStatus());
+        return PeminjamanResponse.dari(p);
+    }
+
     public PengembalianResponse kembalikan(String id, Integer hariTerlambat) {
         Peminjaman p = muat(id);
         p.ubahStatus(StatusPeminjaman.DIKEMBALIKAN);

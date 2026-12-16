@@ -90,7 +90,18 @@ docker compose down
 | GET | `/api/peminjaman/{id}` | Menampilkan peminjaman |
 | POST | `/api/peminjaman/{id}/setujui` | Menyetujui peminjaman |
 | POST | `/api/peminjaman/{id}/pinjam` | Menandai aset sedang dipinjam |
+| POST | `/api/peminjaman/{id}/terlambat` | Menandai peminjaman terlambat |
 | POST | `/api/peminjaman/{id}/kembalikan?hariTerlambat=0` | Memproses pengembalian dan denda |
+
+## Demo Minggu 16
+
+Berikut jalur demo 5 menit setelah Docker Compose dan API sehat:
+
+```powershell
+.\scripts\demo-minggu-16.ps1
+```
+
+Panduan rekaman, checklist, dan tempat tautan bukti tersedia di [docs/demo-minggu-16.md](docs/demo-minggu-16.md).
 
 ## Pengembangan lokal tanpa Docker
 

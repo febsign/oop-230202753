@@ -49,6 +49,11 @@ public class PeminjamanController {
         return service.pinjam(id);
     }
 
+    @PostMapping({"/{id}/terlambat", "/{id}/late"})
+    public PeminjamanResponse terlambat(@PathVariable String id) {
+        return service.terlambat(id);
+    }
+
     @PostMapping({"/{id}/kembalikan", "/{id}/pengembalian", "/{id}/dikembalikan"})
     public PengembalianResponse kembalikan(
             @PathVariable String id,
