@@ -1,5 +1,6 @@
 package id.ac.upb.asetpinjam.api.aset;
 
+import id.ac.upb.asetpinjam.api.common.Halaman;
 import id.ac.upb.asetpinjam.factory.AsetFactory;
 import id.ac.upb.asetpinjam.model.Aset;
 import id.ac.upb.asetpinjam.model.JenisAset;
@@ -7,7 +8,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
- * Minggu 12: logika aplikasi di antara controller dan repository.
+ * Minggu 12-13: logika aplikasi di antara controller dan repository.
  * Menggunakan AsetFactory dari modul core untuk membuat objek aset.
  */
 @Service
@@ -21,7 +22,7 @@ public class AsetService {
 
     /**
      * Membuat aset dari permintaan menggunakan {@link AsetFactory} lalu menyimpannya.
-     * Minggu 13: kode yang sudah ada melempar AsetSudahAdaException.
+     * Kode yang sudah ada melempar {@link AsetSudahAdaException}.
      */
     public AsetResponse buat(AsetRequest permintaan) {
         if (permintaan == null) {
@@ -29,6 +30,9 @@ public class AsetService {
         }
         String[] atribut = petakanAtribut(permintaan);
         Aset aset = AsetFactory.buat(permintaan.jenis(), permintaan.kode(), permintaan.nama(), atribut);
+        if (repository.cariByKode(aset.getKode()).isPresent()) {
+            throw new AsetSudahAdaException(aset.getKode());
+        }
         repository.simpan(aset);
         return AsetResponse.dari(aset);
     }
@@ -45,6 +49,12 @@ public class AsetService {
         return repository.semua().stream()
                 .map(AsetResponse::dari)
                 .toList();
+    }
+
+    /** Mengambil daftar aset berhalaman menggunakan pembungkus generik {@link Halaman}. */
+    public Halaman<AsetResponse> daftarBerhalaman(int halaman, int ukuran) {
+        return Halaman.dari(repository.semua(), halaman, ukuran)
+                .petakan(AsetResponse::dari);
     }
 
     /** Menghapus aset berdasarkan kode; tidak ditemukan melempar {@link AsetTidakDitemukanException}. */

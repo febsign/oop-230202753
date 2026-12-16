@@ -69,3 +69,10 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Dampak ke kode: `id.ac.upb.asetpinjam.api.aset.AsetService.buat` dan `id.ac.upb.asetpinjam.api.aset.AsetService.petakanAtribut`.
 - Tes yang membuktikan: `id.ac.upb.asetpinjam.api.AsetApiTambahanTest`.
 
+## A-13: Anotasi Validasi Jakarta pada Atribut yang Bergantung Jenis (Minggu 13)
+- Pertanyaan: Anotasi validasi Jakarta apa yang dipakai pada `AsetRequest` untuk atribut yang hanya berlaku pada jenis aset tertentu (`kapasitas`, `spesifikasi`, `nomorInventaris`, `laboratorium`, `tingkatRisiko`)?
+- Keputusan: Anotasi validasi Jakarta (`@NotNull`, `@NotBlank`) hanya dipasang pada field umum yang wajib untuk seluruh jenis aset (`jenis`, `kode`, `nama`). Atribut khusus per jenis dibiarkan nullable tanpa `@NotNull`/`@NotBlank` di `AsetRequest`, dan validasi kelengkapan serta aturan domainnya tetap ditangani oleh `AsetFactory` dan konstruktor subkelas (`Ruang`, `Laptop`, `AlatLab`) yang melempar `IllegalArgumentException` (dipetakan menjadi HTTP `400` dengan `pesan` di `GlobalExceptionHandler`).
+- Alasan: Jika `@NotNull` atau `@NotBlank` dipasang pada atribut khusus seperti `kapasitas` atau `spesifikasi`, pengajuan `LAPTOP` akan ditolak karena `kapasitas` null, dan pengajuan `RUANG` akan ditolak karena `spesifikasi` null. Memisahkan validasi struktur dasar (Bean Validation) dan validasi aturan domain per subkelas (`AsetFactory`) menjaga kontrak DTO tetap tunggal sekaligus memastikan pesan error tetap seragam dalam bentuk `KesalahanApi`.
+- Dampak ke kode: `id.ac.upb.asetpinjam.api.aset.AsetRequest`, `id.ac.upb.asetpinjam.api.aset.AsetController.buat`, dan `id.ac.upb.asetpinjam.api.error.GlobalExceptionHandler`.
+- Tes yang membuktikan: `id.ac.upb.asetpinjam.api.Minggu13LanjutanApiTest` dan `id.ac.upb.asetpinjam.api.HalamanDanValidasiTambahanTest`.
+
